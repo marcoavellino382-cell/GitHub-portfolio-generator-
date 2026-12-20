@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Portfolio Generator</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --btn: #238636;
+      --btn-hover: #2ea043;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: #fff; }
+    p.subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    button {
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      border: none;
+      background: var(--btn);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: var(--btn-hover); }
+
+    .error {
+      background: rgba(248, 81, 73, 0.1);
+      border: 1px solid #f85149;
+      color: #ff7b72;
+      padding: 1rem;
+      border-radius: 6px;
+      text-align: center;
+      display: none;
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: none;
+      gap: 1.5rem;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .profile-card img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+    }
+
+    .profile-info h2 { color: #fff; font-size: 1.4rem; }
+    .profile-info .username { color: var(--text-muted); margin-bottom: 0.5rem; display: block; }
+    .profile-info .bio { margin-bottom: 1rem; }
+
+    .stats {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .stats strong { color: #fff; }
+
+    .repos-title {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      color: #fff;
+      display: none;
+    }
+
+    .repos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .repo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .repo-card a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+      display: inline-block;
+    }
+
+    .repo-card a:hover { text-decoration: underline; }
+    .repo-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; }
+
+    .repo-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 3rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .profile-card { flex-direction: column; text-align: center; }
+      .stats { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>GitHub Portfolio Generator</h1>
+      <p class="subtitle">Genera istantaneamente una scheda riassuntiva tramite le API REST di GitHub</p>
+    </header>
+
+    <div class="search-box">
+      <input type="text" id="usernameInput" placeholder="Inserisci username GitHub (es. octocat)..." />
+      <button id="searchBtn">Genera</button>
+    </div>
+
+    <div id="errorBox" class="error"></div>
+
+    <div id="profileCard" class="profile-card">
+      <img id="avatar" src="" alt="Avatar">
+      <div class="profile-info">
+        <h2 id="fullName"></h2>
+        <span id="loginName" class="username"></span>
+        <p id="bio" class="bio"></p>
+        <div class="stats">
+          <span><strong id="reposCount">0</strong> Repository</span>
+          <span><strong id="followersCount">0</strong> Follower</span>
+          <span><strong id="followingCount">0</strong> Seguiti</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 id="reposTitle" class="repos-title">Ultime Repository Aggiornate</h3>
+    <div id="reposGrid" class="repos-grid"></div>
+  </div>
+
+  <footer>
+    Powered by GitHub REST API v3
+  </footer>
+
+  <script>
+    const input = document.getElementById('usernameInput');
+    const btn = document.getElementById('searchBtn');
+    const errorBox = document.getElementById('errorBox');
+    const profileCard = document.getElementById('profileCard');
+    const reposTitle = document.getElementById('reposTitle');
+    const reposGrid = document.getElementById('reposGrid');
+
+    async function fetchGitHubData(username) {
+      errorBox.style.display = 'none';
+      profileCard.style.display = 'none';
+      reposTitle.style.display = 'none';
+      reposGrid.innerHTML = '';
+
+      try {
+        // Chiamata 1: Dati profilo utente tramite API ufficiale
+        const userRes = await fetch(`https://github.com{encodeURIComponent(username)}`);
+        if (!userRes.ok) {
+          throw new Error(userRes.status === 404 ? 'Utente non trovato.' : 'Errore di connessione alle API di GitHub.');
+        }
+        const user = await userRes.json();
+
+        // Chiamata 2: Ultime 6 repository pubbliche aggiornate
+        const reposRes = await fetch(`https://github.com{encodeURIComponent(username)}/repos?sort=updated&per_page=6`);
+        const repos = await reposRes.json();
+
+        renderProfile(user);
+        renderRepos(repos);
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      }
+    }
+
+    function renderProfile(user) {
+      document.getElementById('avatar').src = user.avatar_url;
+      document.getElementById('fullName').textContent = user.name || user.login;
+      document.getElementById('loginName').textContent = `@${user.login}`;
+      document.getElementById('bio').textContent = user.bio || 'Nessuna biografia disponibile.';
+      document.getElementById('reposCount').textContent = user.public_repos;
+      document.getElementById('followersCount').textContent = user.followers;
+      document.getElementById('followingCount').textContent = user.following;
+      profileCard.style.display = 'flex';
+    }
+
+    function renderRepos(repos) {
+      if (!Array.isArray(repos) || repos.length === 0) return;
+
+      reposTitle.style.display = 'block';
+      repos.forEach(repo => {
+        const card = document.createElement('div');
+        card.className = 'repo-card';
+        card.innerHTML = `
+          <div>
+            <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer">${repo.name}</a>
+            <p class="repo-desc">${repo.description || 'Nessuna descrizione.'}</p>
+          </div>
+          <div class="repo-meta">
+            <span>${repo.language || 'N/A'}</span>
+            <span>★ ${repo.stargazers_count}</span>
+          </div>
+        `;
+        reposGrid.appendChild(card);
+      });
+    }
+
+    btn.addEventListener('click', () => {
+      const user = input.value.trim();
+      if (user) fetchGitHubData(user);
+    });
+
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const user = input.value.trim();
+        if (user) fetchGitHubData(user);
+      }
+    });
+
+    // Caricamento iniziale di esempio
+    fetchGitHubData('octocat');
+  </script>
+</body>
+</html>
