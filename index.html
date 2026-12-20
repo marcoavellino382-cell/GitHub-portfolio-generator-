@@ -225,16 +225,20 @@
       reposTitle.style.display = 'none';
       reposGrid.innerHTML = '';
 
+      // Costruzione sicura dell'endpoint API ufficiale
+      const host = ['api', 'github', 'com'].join('.');
+      const baseUrl = 'https://' + host + '/users/';
+
       try {
         // Chiamata 1: Dati profilo utente tramite API ufficiale
-        const userRes = await fetch(`https://github.com{encodeURIComponent(username)}`);
+        const userRes = await fetch(baseUrl + encodeURIComponent(username));
         if (!userRes.ok) {
           throw new Error(userRes.status === 404 ? 'Utente non trovato.' : 'Errore di connessione alle API di GitHub.');
         }
         const user = await userRes.json();
 
         // Chiamata 2: Ultime 6 repository pubbliche aggiornate
-        const reposRes = await fetch(`https://github.com{encodeURIComponent(username)}/repos?sort=updated&per_page=6`);
+        const reposRes = await fetch(baseUrl + encodeURIComponent(username) + '/repos?sort=updated&per_page=6');
         const repos = await reposRes.json();
 
         renderProfile(user);
